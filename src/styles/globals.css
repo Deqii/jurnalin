@@ -1,1 +1,37 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --bg: #f2f4f0;
+  --surface: #ffffff;
+  --border: #dde3de;
+  --ink: #17211d;
+  --muted: #566660;
+  --control: #7f8f88;
+  --brand: #1d6b5b;
+  --brand-hover: #175a4c;
+  --brand-dark: #12372f;
+  --brand-tint: #e3efea;
+  --accent: #a64b08;
+  --chip: #eef2ef;
+  --chip-ink: #33423c;
+  --on-dark: #d6e8e1;
+  --mint: #9fd6c6;
+
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
