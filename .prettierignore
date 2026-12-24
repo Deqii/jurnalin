@@ -1,0 +1,17 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+build/
+coverage/
+
+# generated and lock files
+package-lock.json
+next-env.d.ts
+
+# archived prototype and planning documents
+legacy/
+DESIGN.md
+ISSUE.md
+PRD.md
+README.md
