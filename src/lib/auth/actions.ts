@@ -1,10 +1,25 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { AuthFormState } from "./form";
-import { AUTH_REDIRECTS } from "./routes";
-import { hasFieldErrors, validateCredentials } from "./validation";
+import {
+  PASSWORD_RESET_EXPIRED_MESSAGE,
+  PASSWORD_RESET_REQUESTED_MESSAGE,
+  PASSWORD_RESET_SUCCESS_MESSAGE,
+} from "./form";
+import {
+  AUTH_CALLBACK_PATH,
+  AUTH_REDIRECTS,
+  PASSWORD_RESET_PATH,
+} from "./routes";
+import {
+  hasFieldErrors,
+  validateCredentials,
+  validateEmailOnly,
+  validateNewPassword,
+} from "./validation";
 
 function getFormString(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -127,6 +142,126 @@ export async function signUpAction(
     successMessage:
       "Check your inbox to confirm your email address, then sign in.",
   };
+}
+
+export async function requestPasswordResetAction(
+  _previousState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = getFormString(formData, "email").trim();
+  const fieldErrors = validateEmailOnly(email);
+
+  if (hasFieldErrors(fieldErrors)) {
+    return { fieldErrors };
+  }
+
+  const redirectTo = await getPasswordResetRedirectUrl();
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo,
+    });
+
+    if (error) {
+      console.error(
+        "[auth] Password reset request failed:",
+        error.message,
+      );
+    }
+  } catch (error) {
+    console.error(
+      "[auth] Password reset request failed:",
+      error instanceof Error ? error.message : error,
+    );
+  }
+
+  return {
+    successMessage: PASSWORD_RESET_REQUESTED_MESSAGE,
+  };
+}
+
+export async function resetPasswordAction(
+  _previousState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const password = getFormString(formData, "password");
+  const confirmPassword = getFormString(formData, "confirmPassword");
+  const fieldErrors = validateNewPassword({ password, confirmPassword });
+
+  if (hasFieldErrors(fieldErrors)) {
+    return { fieldErrors };
+  }
+
+  let updateError: string | undefined;
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.updateUser({ password });
+
+    if (error) {
+      const normalized = error.message.toLowerCase();
+
+      if (
+        normalized.includes("session") ||
+        normalized.includes("jwt") ||
+        normalized.includes("token") ||
+        normalized.includes("expired")
+      ) {
+        return {
+          formError: PASSWORD_RESET_EXPIRED_MESSAGE,
+          expired: true,
+        };
+      }
+
+      updateError = mapAuthError(error.message);
+    } else {
+      await supabase.auth.signOut({ scope: "local" });
+    }
+  } catch (error) {
+    console.error(
+      "[auth] Password reset failed:",
+      error instanceof Error ? error.message : error,
+    );
+    return {
+      formError:
+        "We could not update your password right now. Please try again.",
+    };
+  }
+
+  if (updateError) {
+    return { formError: updateError };
+  }
+
+  return {
+    successMessage: PASSWORD_RESET_SUCCESS_MESSAGE,
+  };
+}
+
+async function getPasswordResetRedirectUrl(): Promise<string> {
+  const callbackPath = `${AUTH_CALLBACK_PATH}?next=${encodeURIComponent(
+    PASSWORD_RESET_PATH,
+  )}`;
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+
+  if (configuredSiteUrl) {
+    return `${configuredSiteUrl.replace(/\/+$/, "")}${callbackPath}`;
+  }
+
+  const headerStore = await headers();
+  const origin = headerStore.get("origin");
+  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
+
+  if (origin) {
+    return `${origin.replace(/\/+$/, "")}${callbackPath}`;
+  }
+
+  if (host) {
+    const protocol = headerStore.get("x-forwarded-proto") ?? "http";
+    return `${protocol}://${host}${callbackPath}`;
+  }
+
+  return `http://localhost:3000${callbackPath}`;
 }
 
 export async function signOutAction(): Promise<void> {

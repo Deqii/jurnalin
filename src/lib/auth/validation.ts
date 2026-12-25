@@ -10,6 +10,7 @@ export interface AuthCredentials {
 export interface AuthFieldErrors {
   email?: string;
   password?: string;
+  confirmPassword?: string;
 }
 
 export function validateEmail(email: string): string | undefined {
@@ -47,5 +48,35 @@ export function validateCredentials({
 }
 
 export function hasFieldErrors(fieldErrors: AuthFieldErrors): boolean {
-  return Boolean(fieldErrors.email || fieldErrors.password);
+  return Boolean(
+    fieldErrors.email ||
+      fieldErrors.password ||
+      fieldErrors.confirmPassword,
+  );
+}
+
+export function validateEmailOnly(email: string): AuthFieldErrors {
+  const emailError = validateEmail(email);
+  return emailError ? { email: emailError } : {};
+}
+
+export function validateNewPassword({
+  password,
+  confirmPassword,
+}: {
+  password: string;
+  confirmPassword: string;
+}): AuthFieldErrors {
+  const fieldErrors: AuthFieldErrors = {};
+  const passwordError = validatePassword(password);
+
+  if (passwordError) {
+    fieldErrors.password = passwordError;
+  } else if (!confirmPassword) {
+    fieldErrors.confirmPassword = "Confirm your new password.";
+  } else if (password !== confirmPassword) {
+    fieldErrors.confirmPassword = "Passwords do not match.";
+  }
+
+  return fieldErrors;
 }

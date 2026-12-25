@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useActionState,
   useId,
@@ -122,9 +123,16 @@ export function AuthForm({ mode }: AuthFormProps) {
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label} htmlFor={passwordId}>
-          Password
-        </label>
+        <div className={styles.labelRow}>
+          <label className={styles.label} htmlFor={passwordId}>
+            Password
+          </label>
+          {isLogin ? (
+            <Link className={styles.labelLink} href="/forgot-password">
+              Forgot password?
+            </Link>
+          ) : null}
+        </div>
         <Input
           id={passwordId}
           name="password"

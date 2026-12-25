@@ -16,6 +16,52 @@
   line-height: 1.5;
 }
 
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.labelLink {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+.labelLink:hover {
+  color: var(--brand-hover);
+}
+
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.primaryLink:hover {
+  background: var(--brand-hover);
+}
+
+.errorBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .fieldError {
   font-size: 13px;
   line-height: 1.5;
