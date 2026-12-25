@@ -5,7 +5,14 @@ export const PROTECTED_ROUTE_PREFIXES = [
   "/settings",
 ] as const;
 
-export const AUTH_ROUTES = ["/login", "/register"] as const;
+export const AUTH_ROUTES = [
+  "/login",
+  "/register",
+  "/forgot-password",
+] as const;
+
+export const PASSWORD_RESET_PATH = "/reset-password";
+export const AUTH_CALLBACK_PATH = "/auth/callback";
 
 export const AUTH_REDIRECTS = {
   signIn: "/home",
