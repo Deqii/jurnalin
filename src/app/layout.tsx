@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import type { ReactNode } from "react";
+import { ThemeInitializer } from "@/components/theme-initializer";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import "@/styles/globals.css";
 
 const inter = Inter({
@@ -30,13 +32,30 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d6b5b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1d6b5b" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1714" },
+  ],
 };
+
+const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
+  THEME_STORAGE_KEY,
+)});if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${newsreader.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      className={`${inter.variable} ${newsreader.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
+        <ThemeInitializer />
+        {children}
+      </body>
     </html>
   );
 }
