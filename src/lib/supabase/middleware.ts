@@ -1,13 +1,28 @@
 import "server-only";
 
+import type { User } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 import { getPublicSupabaseEnv } from "./env";
 
-export async function updateSession(request: NextRequest) {
+export interface UpdateSessionResult {
+  response: NextResponse;
+  user: User | null;
+}
+
+export async function updateSession(
+  request: NextRequest,
+): Promise<UpdateSessionResult> {
   let response = NextResponse.next({ request });
-  const { url, anonKey } = getPublicSupabaseEnv();
+  let url: string;
+  let anonKey: string;
+
+  try {
+    ({ url, anonKey } = getPublicSupabaseEnv());
+  } catch {
+    return { response, user: null };
+  }
 
   const supabase = createServerClient<Database>(url, anonKey, {
     cookies: {
@@ -26,7 +41,17 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  let user: User | null = null;
 
-  return response;
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch (error) {
+    console.error(
+      "[supabase] Unable to verify the current session:",
+      error instanceof Error ? error.message : error,
+    );
+  }
+
+  return { response, user };
 }
