@@ -1,0 +1,45 @@
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.large {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.hasLeading {
+  padding-left: 44px;
+}
+
+.hasTrailing {
+  padding-right: 52px;
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.leading {
+  position: absolute;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.trailing {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+}

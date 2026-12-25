@@ -1,0 +1,128 @@
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.input:focus-visible + .tile,
+.input:focus-visible + .row {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 68px;
+  padding: 8px 2px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.tile .emoji {
+  font-size: 26px;
+}
+
+.tile:hover {
+  border-color: var(--ink);
+}
+
+.input:checked + .tile {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+  box-shadow: inset 0 0 0 1px var(--brand);
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.rowMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.row .emoji {
+  font-size: 22px;
+}
+
+.check {
+  color: transparent;
+}
+
+.row:hover {
+  border-color: var(--ink);
+}
+
+.input:checked + .row {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+  box-shadow: inset 0 0 0 1px var(--brand);
+  font-weight: 600;
+}
+
+.input:checked + .row .check {
+  color: var(--brand);
+}
+
+.input:disabled + .tile,
+.input:disabled + .row {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.emoji {
+  font-family:
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  line-height: 1;
+}
