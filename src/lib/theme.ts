@@ -1,4 +1,6 @@
-export type Theme = "light" | "dark" | "system";
+import type { Theme } from "@/types";
+
+export type { Theme };
 
 export const THEME_STORAGE_KEY = "lembar:theme";
 
