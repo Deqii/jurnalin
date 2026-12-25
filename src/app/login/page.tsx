@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthShell } from "@/components/auth";
+import { AuthForm, AuthShell } from "@/components/auth";
 
 export const metadata: Metadata = {
   title: "Sign in · Lembar",
@@ -15,6 +15,8 @@ export default function LoginPage() {
         prompt: "New to Lembar?",
         label: "Create an account",
       }}
-    />
+    >
+      <AuthForm mode="login" />
+    </AuthShell>
   );
 }

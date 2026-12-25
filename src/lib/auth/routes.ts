@@ -7,6 +7,12 @@ export const PROTECTED_ROUTE_PREFIXES = [
 
 export const AUTH_ROUTES = ["/login", "/register"] as const;
 
+export const AUTH_REDIRECTS = {
+  signIn: "/home",
+  register: "/editor?prompt=starter",
+  signOut: "/login",
+} as const;
+
 function normalizePathname(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/, "");
   return trimmed === "" ? "/" : trimmed;
