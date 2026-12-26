@@ -89,6 +89,8 @@ async function EditEntryContent({ params }: EditEntryPageProps) {
         id: entry.id,
         title: entry.title,
         body: entry.body,
+        mood: entry.mood,
+        tags: entry.tags,
       }}
       heading="Edit entry"
       timestampLabel={timestamp.label}
