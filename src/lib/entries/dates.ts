@@ -33,8 +33,20 @@ const yearFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 export function getDateKey(date: Date = new Date()): string {
   return date.toISOString().slice(0, 10);
+}
+
+export function isValidDateKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return getDateKey(parseDateKey(value)) === value;
 }
 
 export function parseDateKey(dateKey: string): Date {
@@ -117,6 +129,10 @@ export function formatHeaderDate(dateKey: string): string {
 
 export function formatMemoryDate(dateKey: string): string {
   return memoryDateFormatter.format(parseDateKey(dateKey));
+}
+
+export function formatShortDate(dateKey: string): string {
+  return shortDateFormatter.format(parseDateKey(dateKey));
 }
 
 export function formatWeekRange(startKey: string, endKey: string): string {
