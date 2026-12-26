@@ -27,24 +27,46 @@ const TOOLBAR_ACTIONS: readonly ToolbarAction[] = [
 
 export interface MarkdownToolbarProps {
   bodyRef: RefObject<HTMLTextAreaElement | null>;
+  value?: string;
+  onValueChange?: (value: string) => void;
 }
 
-export function MarkdownToolbar({ bodyRef }: MarkdownToolbarProps) {
+export function MarkdownToolbar({
+  bodyRef,
+  value,
+  onValueChange,
+}: MarkdownToolbarProps) {
   function handleAction(action: MarkdownAction) {
     const body = bodyRef.current;
     if (!body) return;
 
+    const currentValue = value ?? body.value;
     const result = applyMarkdownAction(
-      body.value,
-      body.selectionStart ?? body.value.length,
-      body.selectionEnd ?? body.value.length,
+      currentValue,
+      body.selectionStart ?? currentValue.length,
+      body.selectionEnd ?? currentValue.length,
       action,
     );
 
-    body.value = result.value;
+    if (onValueChange) {
+      onValueChange(result.value);
+    } else {
+      const valueSetter = Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value",
+      )?.set;
+      if (valueSetter) {
+        valueSetter.call(body, result.value);
+      } else {
+        body.value = result.value;
+      }
+      body.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
     body.focus();
-    body.setSelectionRange(result.selectionStart, result.selectionEnd);
-    body.dispatchEvent(new Event("input", { bubbles: true }));
+    requestAnimationFrame(() => {
+      body.setSelectionRange(result.selectionStart, result.selectionEnd);
+    });
   }
 
   function handleMouseDown(event: MouseEvent<HTMLButtonElement>) {

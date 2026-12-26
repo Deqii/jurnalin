@@ -91,10 +91,14 @@ async function EditEntryContent({ params }: EditEntryPageProps) {
         body: entry.body,
         mood: entry.mood,
         tags: entry.tags,
+        entry_date: entry.entry_date,
+        updatedAt: entry.updated_at,
       }}
       heading="Edit entry"
       timestampLabel={timestamp.label}
       timestampDateTime={timestamp.dateTime}
+      userId={userId}
+      entryDate={entry.entry_date}
     />
   );
 }

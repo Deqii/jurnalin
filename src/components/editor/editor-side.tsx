@@ -20,22 +20,46 @@ import styles from "./editor-side.module.css";
 export interface EditorSideProps {
   defaultMood?: MoodValue | null;
   defaultTags?: readonly string[];
+  mood?: MoodValue | null;
+  onMoodChange?: (mood: MoodValue) => void;
+  tags?: readonly string[];
+  onTagsChange?: (tags: string[]) => void;
 }
 
 export function EditorSide({
   defaultMood = null,
   defaultTags,
+  mood,
+  onMoodChange,
+  tags,
+  onTagsChange,
 }: EditorSideProps) {
   return (
     <aside className={styles.side} aria-label="Entry settings">
-      <MoodCard defaultMood={defaultMood} />
-      <TagsCard defaultTags={defaultTags} />
+      <MoodCard
+        defaultMood={defaultMood}
+        mood={mood}
+        onMoodChange={onMoodChange}
+      />
+      <TagsCard
+        defaultTags={defaultTags}
+        tags={tags}
+        onTagsChange={onTagsChange}
+      />
       <PromptCard />
     </aside>
   );
 }
 
-function MoodCard({ defaultMood }: { defaultMood: MoodValue | null }) {
+function MoodCard({
+  defaultMood,
+  mood,
+  onMoodChange,
+}: {
+  defaultMood: MoodValue | null;
+  mood?: MoodValue | null;
+  onMoodChange?: (mood: MoodValue) => void;
+}) {
   return (
     <Card
       role="region"
@@ -49,23 +73,41 @@ function MoodCard({ defaultMood }: { defaultMood: MoodValue | null }) {
       <MoodPicker
         name="mood"
         variant="list"
+        value={mood}
         defaultValue={defaultMood}
+        onChange={onMoodChange}
         aria-labelledby="mood-heading"
       />
     </Card>
   );
 }
 
-function TagsCard({ defaultTags }: { defaultTags?: readonly string[] }) {
-  const [tags, setTags] = useState<string[]>(() =>
+function TagsCard({
+  defaultTags,
+  tags,
+  onTagsChange,
+}: {
+  defaultTags?: readonly string[];
+  tags?: readonly string[];
+  onTagsChange?: (tags: string[]) => void;
+}) {
+  const isControlled = tags !== undefined;
+  const [internalTags, setInternalTags] = useState<string[]>(() =>
     normalizeTags(defaultTags ?? []),
   );
+  const currentTags = isControlled ? normalizeTags(tags) : internalTags;
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
+  function updateTags(next: string[]) {
+    if (!isControlled) setInternalTags(next);
+    onTagsChange?.(next);
+  }
+
   function commitTag(raw: string) {
-    setTags((current) => addTag(current, raw));
+    const next = addTag(currentTags, raw);
     setDraft("");
+    if (next.length !== currentTags.length) updateTags(next);
   }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -78,14 +120,14 @@ function TagsCard({ defaultTags }: { defaultTags?: readonly string[] }) {
     if (event.key === "Enter" || event.key === ",") {
       event.preventDefault();
       commitTag(draft);
-    } else if (event.key === "Backspace" && draft === "" && tags.length > 0) {
+    } else if (event.key === "Backspace" && draft === "" && currentTags.length > 0) {
       event.preventDefault();
-      setTags((current) => current.slice(0, -1));
+      updateTags(currentTags.slice(0, -1));
     }
   }
 
   function handleRemove(tag: string) {
-    setTags((current) => current.filter((item) => item !== tag));
+    updateTags(currentTags.filter((item) => item !== tag));
     inputRef.current?.focus();
   }
 
@@ -99,9 +141,9 @@ function TagsCard({ defaultTags }: { defaultTags?: readonly string[] }) {
         <TagIcon size={18} />
         Tags
       </h2>
-      <input type="hidden" name="tags" value={tags.join(",")} />
+      <input type="hidden" name="tags" value={currentTags.join(",")} />
       <ul className={styles.tagList} aria-label="Attached tags">
-        {tags.map((tag) => (
+        {currentTags.map((tag) => (
           <li key={tag}>
             <Tag
               removable

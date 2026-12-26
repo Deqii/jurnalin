@@ -41,12 +41,15 @@ async function NewEntryContent() {
   }
 
   const timestamp = formatEntryTimestamp(new Date());
+  const entryDate = new Date().toISOString().slice(0, 10);
 
   return (
     <EditorWorkspace
       heading="Write entry"
       timestampLabel={timestamp.label}
       timestampDateTime={timestamp.dateTime}
+      userId={userId}
+      entryDate={entryDate}
     />
   );
 }
