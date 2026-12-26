@@ -6,15 +6,15 @@ export type ThemeOption = Theme;
 
 export type MoodValue = 1 | 2 | 3 | 4 | 5;
 
-export interface Profile {
+export type Profile = {
   id: string;
   display_name: string | null;
   theme: Theme;
   show_streaks: boolean;
   created_at: string;
-}
+};
 
-export interface Entry {
+export type Entry = {
   id: string;
   user_id: string;
   title: string | null;
@@ -24,7 +24,7 @@ export interface Entry {
   entry_date: string;
   created_at: string;
   updated_at: string;
-}
+};
 
 export type ProfileInsert = Omit<Profile, "created_at"> & {
   created_at?: string;
