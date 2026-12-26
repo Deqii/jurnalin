@@ -1,13 +1,18 @@
 "use client";
 
 import { useRef, type FormEvent, type KeyboardEvent } from "react";
+import type { MoodValue } from "@/types";
 import { EditorBar, EDITOR_FORM_ID } from "./editor-bar";
+import { EditorSide } from "./editor-side";
+import { MarkdownToolbar } from "./markdown-toolbar";
 import styles from "./editor-workspace.module.css";
 
 export interface EditorWorkspaceEntry {
   id: string;
   title: string | null;
   body: string;
+  mood?: MoodValue | null;
+  tags?: string[];
 }
 
 export interface EditorWorkspaceProps {
@@ -71,6 +76,8 @@ export function EditorWorkspace({
               onKeyDown={handleTitleKeyDown}
             />
 
+            <MarkdownToolbar bodyRef={bodyRef} />
+
             <label className={styles.srOnly} htmlFor="entry-body">
               Entry body
             </label>
@@ -85,7 +92,10 @@ export function EditorWorkspace({
             />
           </section>
 
-          <aside className={styles.side} aria-label="Entry settings" />
+          <EditorSide
+            defaultMood={entry?.mood ?? null}
+            defaultTags={entry?.tags}
+          />
         </form>
       </main>
     </>
