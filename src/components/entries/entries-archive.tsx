@@ -13,10 +13,12 @@ import {
   Tag,
   XIcon,
 } from "@/components/ui";
+import type { DateMoodMap } from "@/lib/entries/calendar";
 import { formatEntryDateParts, formatShortDate } from "@/lib/entries/dates";
 import { createEntryExcerpt } from "@/lib/entries/excerpt";
 import { normalizeTag } from "@/lib/entries/tags";
 import { MOOD_OPTIONS, type MoodValue } from "@/lib/mood";
+import { MoodCalendar } from "./mood-calendar";
 import styles from "./entries.module.css";
 
 export interface EntriesArchiveEntry {
@@ -31,9 +33,18 @@ export interface EntriesArchiveEntry {
 export interface EntriesArchiveProps {
   entries: EntriesArchiveEntry[];
   initialDate: string | null;
+  todayKey: string;
+  initialMonth: string;
+  initialMonthMoods: DateMoodMap;
 }
 
-export function EntriesArchive({ entries, initialDate }: EntriesArchiveProps) {
+export function EntriesArchive({
+  entries,
+  initialDate,
+  todayKey,
+  initialMonth,
+  initialMonthMoods,
+}: EntriesArchiveProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [moodFilter, setMoodFilter] = useState("");
@@ -91,6 +102,11 @@ export function EntriesArchive({ entries, initialDate }: EntriesArchiveProps) {
     });
   }, [dateFilter, entries, moodFilter, normalizedQuery, tagFilter]);
 
+  const entryDates = useMemo(
+    () => entries.map((entry) => entry.entry_date),
+    [entries],
+  );
+
   const totalCount = entries.length;
   const resultCount = filteredEntries.length;
   const resultStatus = hasActiveFilters
@@ -100,6 +116,16 @@ export function EntriesArchive({ entries, initialDate }: EntriesArchiveProps) {
   function clearDateFilter() {
     setDateFilter(null);
     router.replace("/entries", { scroll: false });
+  }
+
+  function handleCalendarSelect(dateKey: string) {
+    if (dateFilter === dateKey) {
+      clearDateFilter();
+      return;
+    }
+
+    setDateFilter(dateKey);
+    router.replace(`/entries?date=${dateKey}`, { scroll: false });
   }
 
   function clearAllFilters() {
@@ -189,54 +215,67 @@ export function EntriesArchive({ entries, initialDate }: EntriesArchiveProps) {
         </p>
       </div>
 
-      <section
-        className={styles.results}
-        aria-labelledby="entries-results-heading"
-      >
-        <div className={styles.resultsHead}>
-          <h2 className={styles.sectionTitle} id="entries-results-heading">
-            {dateFilter
-              ? `Entries on ${formatShortDate(dateFilter)}`
-              : hasActiveFilters
-                ? "Filtered entries"
-                : "All entries"}
-          </h2>
-        </div>
+      <div className={styles.layout}>
+        <section
+          className={styles.results}
+          aria-labelledby="entries-results-heading"
+        >
+          <div className={styles.resultsHead}>
+            <h2 className={styles.sectionTitle} id="entries-results-heading">
+              {dateFilter
+                ? `Entries on ${formatShortDate(dateFilter)}`
+                : hasActiveFilters
+                  ? "Filtered entries"
+                  : "All entries"}
+            </h2>
+          </div>
 
-        {totalCount === 0 ? (
-          <EmptyState className={styles.emptyState}>
-            <p className={styles.emptyTitle}>Your journal is still blank</p>
-            <p>
-              No entries yet. Start writing whenever you&apos;re ready and your
-              pages will gather here.
-            </p>
-          </EmptyState>
-        ) : resultCount === 0 ? (
-          <EmptyState className={styles.emptyState}>
-            <p className={styles.emptyTitle}>No entries match these filters</p>
-            <p>
-              Try a different keyword or clear the filters to see your whole
-              journal again.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              className={styles.clearButton}
-              onClick={clearAllFilters}
-            >
-              Clear filters
-            </Button>
-          </EmptyState>
-        ) : (
-          <ul className={styles.entryList}>
-            {filteredEntries.map((entry) => (
-              <li key={entry.id}>
-                <EntryCard entry={entry} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          {totalCount === 0 ? (
+            <EmptyState className={styles.emptyState}>
+              <p className={styles.emptyTitle}>Your journal is still blank</p>
+              <p>
+                No entries yet. Start writing whenever you&apos;re ready and
+                your pages will gather here.
+              </p>
+            </EmptyState>
+          ) : resultCount === 0 ? (
+            <EmptyState className={styles.emptyState}>
+              <p className={styles.emptyTitle}>
+                No entries match these filters
+              </p>
+              <p>
+                Try a different keyword or clear the filters to see your whole
+                journal again.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className={styles.clearButton}
+                onClick={clearAllFilters}
+              >
+                Clear filters
+              </Button>
+            </EmptyState>
+          ) : (
+            <ul className={styles.entryList}>
+              {filteredEntries.map((entry) => (
+                <li key={entry.id}>
+                  <EntryCard entry={entry} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <MoodCalendar
+          initialMonth={initialMonth}
+          initialMoods={initialMonthMoods}
+          todayKey={todayKey}
+          entryDates={entryDates}
+          selectedDate={dateFilter}
+          onSelectDate={handleCalendarSelect}
+        />
+      </div>
     </>
   );
 }

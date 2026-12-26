@@ -6,7 +6,10 @@ import {
   EntriesFallback,
   type EntriesArchiveEntry,
 } from "@/components/entries";
-import { isValidDateKey } from "@/lib/entries/dates";
+import type { DateMoodMap } from "@/lib/entries/calendar";
+import { getMonthKey } from "@/lib/entries/calendar";
+import { isValidDateKey, getDateKey } from "@/lib/entries/dates";
+import { getMonthMoods } from "@/lib/entries/month-moods";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -83,5 +86,26 @@ async function EntriesContent({ searchParams }: EntriesPageProps) {
     );
   }
 
-  return <EntriesArchive entries={entries} initialDate={initialDate} />;
+  const todayKey = getDateKey();
+  const initialMonth = getMonthKey(initialDate ?? todayKey);
+  let initialMonthMoods: DateMoodMap = {};
+
+  try {
+    initialMonthMoods = await getMonthMoods(initialMonth);
+  } catch (error) {
+    console.error(
+      "[entries] Unable to load month moods:",
+      error instanceof Error ? error.message : error,
+    );
+  }
+
+  return (
+    <EntriesArchive
+      entries={entries}
+      initialDate={initialDate}
+      todayKey={todayKey}
+      initialMonth={initialMonth}
+      initialMonthMoods={initialMonthMoods}
+    />
+  );
 }
