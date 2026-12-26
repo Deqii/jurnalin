@@ -1,0 +1,12 @@
+.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 40px 24px;
+}
+
+.status {
+  font-size: 15px;
+  color: var(--muted);
+}
